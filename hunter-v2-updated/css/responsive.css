@@ -1,0 +1,4 @@
+@media (max-width: 390px) {
+  .feed-post { padding: 14px; gap: 10px; }
+  .comment-modal__sheet { max-height: 88dvh; }
+}

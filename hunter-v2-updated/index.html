@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Inline crítico: evita zoom de input no iOS (font-size >= 16px)
+       e garante que a tela de login aparece com fundo correto
+       mesmo antes de global.css carregar (evita flash branco). -->
+  <style>
+    html { font-size: 16px; }
+    body { background: #09090f; margin: 0; }
+    .hidden { display: none !important; }
+    /* Garante que splash cobre tudo durante carregamento */
+    #splash { position: fixed; inset: 0; background: #09090f;
+              z-index: 9999; display: flex; }
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HUNTER V2</title>
+  <!-- ══ Preconnect — reduz latência DNS/TLS ═══════════════════ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+
+  <!-- SVG gradient defs for XP arc -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="xpGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#6d28d9"/>
+        <stop offset="60%" stop-color="#a855f7"/>
+        <stop offset="100%" stop-color="#c084fc"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- ══ FONTES — uma única requisição, não bloqueante ══════════
+       · display=swap: browser renderiza com sistema até fonte chegar
+       · preload + onload: não bloqueia o parser HTML
+       · Pesos: 400 (texto), 600/700/800 (display/botões) — sem 300
+       · NÃO duplicar este link: cada cópia é uma requisição HTTP
+  ══════════════════════════════════════════════════════════════ -->
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Manrope:wght@600;700;800&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript>
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Manrope:wght@600;700;800&display=swap" />
+  </noscript>
+  <!-- ══ CSS — Carregado por sistema, evita colisão de estilos ══ -->
+  <!-- ══ CSS CRÍTICO — bloqueante intencional, necessário para splash+login ══ -->
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+
+  <!-- ══ CSS DIFERIDO — carrega em paralelo sem bloquear renderização ══════ -->
+  <!-- Técnica: media="print" faz o browser baixar sem aplicar;              -->
+  <!-- onload troca para "all" assim que o arquivo chega, sem bloquear.      -->
+  <link rel="stylesheet" href="css/animations.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/home.css"       media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/workout.css"    media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/social.css"     media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/profile.css"    media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/nutrition.css"  media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/responsive.css" media="print" onload="this.media='all'" />
+  <!-- Fallback noscript -->
+  <noscript>
+    <link rel="stylesheet" href="css/animations.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/workout.css" />
+    <link rel="stylesheet" href="css/social.css" />
+    <link rel="stylesheet" href="css/profile.css" />
+    <link rel="stylesheet" href="css/nutrition.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </noscript>
+</head>
+<body>
+
+  <!-- ╔══════════════════════════════╗ -->
+  <!-- ║       SPLASH / LOADING       ║ -->
+  <!-- ╚══════════════════════════════╝ -->
+  <div id="splash" class="splash">
+    <div class="splash__logo">
+      <div class="splash__emblem">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="30,4 56,18 56,42 30,56 4,42 4,18" stroke="url(#hexGrad)" stroke-width="1.5" fill="none"/>
+          <polygon points="30,12 48,22 48,38 30,48 12,38 12,22" stroke="url(#hexGrad2)" stroke-width="0.75" fill="none" opacity="0.4"/>
+          <path d="M22 20 L30 14 L38 20 L38 32 L30 38 L22 32 Z" fill="url(#coreGrad)" opacity="0.9"/>
+          <path d="M30 18 L34 22 L34 30 L30 34 L26 30 L26 22 Z" fill="url(#innerGrad)"/>
+          <defs>
+            <linearGradient id="hexGrad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+            <linearGradient id="hexGrad2" x1="60" y1="0" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+            <linearGradient id="coreGrad" x1="22" y1="14" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.6"/><stop offset="100%" stop-color="#4c1d95" stop-opacity="0.9"/>
+            </linearGradient>
+            <linearGradient id="innerGrad" x1="26" y1="18" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e9d5ff"/><stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="splash__title">HUNTER</span>
+      <span class="splash__version">SYSTEM V2</span>
+    </div>
+    <div class="splash__bar-wrap">
+      <div class="splash__bar"><div class="splash__bar-fill"></div></div>
+      <span class="splash__status">Iniciando sistema...</span>
+    </div>
+  </div>
+
+  <!-- ╔══════════════════════════════╗ -->
+  <!-- ║          APP SHELL           ║ -->
+  <!-- ╚══════════════════════════════╝ -->
+  <div id="app" class="app hidden">
+
+    <!-- ── TOP BAR ─────────────────── -->
+    <header class="topbar" id="mainTopbar">
+      <div class="topbar__brand">
+        <div class="topbar__icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <polygon points="12,2 22,7 22,17 12,22 2,17 2,7" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            <polygon points="12,6 18,9 18,15 12,18 6,15 6,9" fill="currentColor" opacity="0.3"/>
+          </svg>
+        </div>
+        <span class="topbar__name">HUNTER <em>V2</em></span>
+      </div>
+      <div class="topbar__actions">
+        <button class="topbar__btn" id="notifBtn" aria-label="Notificações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="topbar__badge" id="notifBadge">3</span>
+        </button>
+        <button class="topbar__btn" id="profileBtn" aria-label="Perfil">
+          <div class="topbar__avatar"><span>H</span></div>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── SCREENS ─────────────────── -->
+    <main class="screens">
+
+      <!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+      <!-- ░░         HOME PREMIUM V3      ░░ -->
+      <!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+      <section class="screen screen--active" id="screen-home" data-screen="home">
+        <div class="home__scroll" id="homeScroll">
+
+          <!-- ── HERO HEADER ─────────────────────────────── -->
+          <div class="home__hero" id="homeGreeting">
+            <div class="home__hero-left">
+              <p class="home__hero-label" id="greetingMotivation">Continue evoluindo.</p>
+              <h1 class="home__hero-name">
+                Olá, <span class="home__hero-accent" id="greetingName">Hunter</span>
+              </h1>
+            </div>
+            <div class="home__hero-streak-pill">
+              <span class="home__hero-streak-fire">🔥</span>
+              <span class="home__hero-streak-val" id="heroStreakVal">12</span>
+              <span class="home__hero-streak-label">dias</span>
+            </div>
+          </div>
+
+          <!-- ── CARD DE PROGRESSO PREMIUM ──────────────── -->
+          <div class="progress-card" id="progressCard">
+            <div class="progress-card__top">
+              <!-- Rank badge -->
+              <div class="progress-card__rank">
+                <div class="progress-card__rank-ring">
+                  <span class="progress-card__rank-letter" id="rankLetter">S</span>
+                </div>
+                <div class="progress-card__rank-info">
+                  <span class="progress-card__rank-name">Rank <span id="rankName">S</span></span>
+                  <span class="progress-card__rank-sub">Solo Hunter</span>
+                </div>
+              </div>
+              <!-- Level chip -->
+              <div class="progress-card__level-chip">
+                <span class="progress-card__level-num" id="pcLevel">7</span>
+                <span class="progress-card__level-label">LVL</span>
+              </div>
+            </div>
+
+            <!-- XP row -->
+            <div class="progress-card__xp-section">
+              <div class="progress-card__xp-row">
+                <span class="progress-card__xp-title">Próximo nível</span>
+                <span class="progress-card__xp-nums"><span id="pcXPCurrent">320</span> / <span id="pcXPNext">500</span> XP</span>
+              </div>
+              <div class="progress-card__xp-track">
+                <div class="progress-card__xp-fill" id="pcXPBar"></div>
+                <div class="progress-card__xp-glow"></div>
+              </div>
+            </div>
+
+            <!-- Stats row -->
+            <div class="progress-card__stats-row">
+              <div class="progress-card__stat">
+                <span class="progress-card__stat-val" id="pcXP">320</span>
+                <span class="progress-card__stat-label">XP Total</span>
+              </div>
+              <div class="progress-card__stat-sep"></div>
+              <div class="progress-card__stat">
+                <span class="progress-card__stat-val" id="pcStreak">12🔥</span>
+                <span class="progress-card__stat-label">Streak</span>
+              </div>
+              <div class="progress-card__stat-sep"></div>
+              <div class="progress-card__stat">
+                <span class="progress-card__stat-val" id="pcWorkouts">47</span>
+                <span class="progress-card__stat-label">Treinos</span>
+              </div>
+            </div>
+
+            <!-- Card ambient glow -->
+            <div class="progress-card__ambient"></div>
+          </div>
+
+          <!-- ── BOTÃO COMEÇAR TREINO ─────────────────── -->
+          <button class="start-btn" id="startWorkout" aria-label="Começar treino">
+            <div class="start-btn__bg"></div>
+            <div class="start-btn__content">
+              <div class="start-btn__icon-wrap">
+                <svg class="start-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polygon points="5,3 19,12 5,21 5,3"/>
+                </svg>
+              </div>
+              <div class="start-btn__text">
+                <span class="start-btn__label">COMEÇAR TREINO</span>
+                <span class="start-btn__sub" id="startBtnSub">Pronto para evoluir?</span>
+              </div>
+            </div>
+            <div class="start-btn__arrow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9,18 15,12 9,6"/>
+              </svg>
+            </div>
+            <div class="start-btn__shine"></div>
+          </button>
+
+          <!-- ── CONSISTÊNCIA + STREAK ───────────────── -->
+          <div class="home-section">
+            <div class="home-section__header">
+              <div class="home-section__title-row">
+                <span class="home-section__title">Consistência</span>
+                <span class="home-section__chip" id="weeklyCount">0/7</span>
+              </div>
+            </div>
+
+            <!-- Calendário premium -->
+            <div class="week-calendar" id="weekCalendar"></div>
+
+            <!-- Streak cards row -->
+            <div class="streak-row">
+              <div class="streak-card streak-card--fire">
+                <div class="streak-card__top">
+                  <span class="streak-card__icon">🔥</span>
+                  <span class="streak-card__val" id="streakCurrent">12</span>
+                </div>
+                <span class="streak-card__label">Dias seguidos</span>
+              </div>
+              <div class="streak-card">
+                <div class="streak-card__top">
+                  <span class="streak-card__icon">⚡</span>
+                  <span class="streak-card__val" id="streakBest">18</span>
+                </div>
+                <span class="streak-card__label">Melhor streak</span>
+              </div>
+              <div class="streak-card">
+                <div class="streak-card__top">
+                  <span class="streak-card__icon">🏋️</span>
+                  <span class="streak-card__val" id="streakTotal">47</span>
+                </div>
+                <span class="streak-card__label">Total treinos</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── RESUMO SEMANAL ──────────────────────── -->
+          <div class="home-section">
+            <div class="home-section__header">
+              <span class="home-section__title">Esta Semana</span>
+              <span class="home-section__meta" id="weekDateRange"></span>
+            </div>
+
+            <div class="weekly-grid" id="weeklySummary">
+              <div class="weekly-item weekly-item--highlight">
+                <span class="weekly-item__val" id="wkTrainings">3</span>
+                <span class="weekly-item__label">Treinos</span>
+                <div class="weekly-item__bar"><div class="weekly-item__bar-fill" style="width:43%"></div></div>
+              </div>
+              <div class="weekly-item">
+                <span class="weekly-item__val" id="wkVolume">4.2k</span>
+                <span class="weekly-item__label">kg</span>
+              </div>
+              <div class="weekly-item">
+                <span class="weekly-item__val" id="wkXP">+640</span>
+                <span class="weekly-item__label">XP</span>
+              </div>
+              <div class="weekly-item">
+                <span class="weekly-item__val" id="wkTime">2h18</span>
+                <span class="weekly-item__label">Tempo</span>
+              </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="week-progress">
+              <div class="week-progress__label">
+                <span>Meta semanal</span>
+                <span id="evolutionPct">43%</span>
+              </div>
+              <div class="week-progress__track">
+                <div class="week-progress__fill" id="evolutionFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── MISSÕES DE HOJE ─────────────────────── -->
+          <div class="home-section">
+            <div class="home-section__header">
+              <span class="home-section__title">Missões de Hoje</span>
+              <button class="home-section__link" data-nav="missions">Ver todas →</button>
+            </div>
+            <div class="missions-list" id="quickMissions"></div>
+          </div>
+
+          <!-- ── ATLETAS SUGERIDOS ───────────────────── -->
+          <div class="home-section home-section--flush">
+            <div class="home-section__header home-section__header--padded">
+              <span class="home-section__title">Atletas em Destaque</span>
+              <button class="home-section__link" data-nav="social">Ver todos →</button>
+            </div>
+            <div class="athletes-scroll" id="athletesScroll">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+
+          <!-- ── ÚLTIMO TREINO ───────────────────────── -->
+          <div class="home-section" id="homeHistoryCard" style="display:none">
+            <div class="home-section__header">
+              <span class="home-section__title">Último Treino</span>
+              <button class="home-section__link" data-nav="workout">Histórico →</button>
+            </div>
+            <div id="homeLastWorkout"></div>
+          </div>
+
+          <!-- Espaço para a bottom nav -->
+          <div style="height: 20px;"></div>
+
+        </div><!-- /home__scroll -->
+      </section>
+
+      <!-- ░░ TREINO ░░ -->
+      <section class="screen" id="screen-workout" data-screen="workout">
+
+        <div class="wk-view" id="wkViewSelect">
+          <div class="wk-header">
+            <h2 class="wk-header__title">Treino</h2>
+            <button class="wk-header__action" id="wkHistoryBtn" aria-label="Histórico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/>
+              </svg>
+            </button>
+          </div>
+          <div class="wk-templates">
+            <p class="wk-templates__label">Escolha um modelo rápido</p>
+            <div class="wk-template-grid" id="wkTemplateGrid"></div>
+          </div>
+          <div class="wk-divider"><span>ou</span></div>
+          <button class="wk-create-btn" id="wkCustomBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Treino em Branco
+          </button>
+          <div class="wk-history" id="wkHistorySection" style="display:none">
+            <p class="wk-templates__label">Histórico</p>
+            <div id="wkHistoryList"></div>
+          </div>
+        </div>
+
+        <div class="wk-view wk-view--hidden" id="wkViewActive">
+          <div class="wkt-bar">
+            <button class="wkt-bar__back" id="wkCancelBtn" aria-label="Cancelar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+            <div class="wkt-bar__center">
+              <span class="wkt-bar__name" id="wktWorkoutName">Treino</span>
+              <span class="wkt-bar__timer" id="wktTimer">00:00</span>
+            </div>
+            <button class="wkt-bar__finish" id="wkFinishBtn">Finalizar</button>
+          </div>
+          <div class="wkt-progress">
+            <div class="wkt-progress__bar" id="wktProgressBar" style="width:0%"></div>
+          </div>
+          <div class="wkt-scroll" id="wktScroll">
+            <div class="wkt-exercises" id="wktExercises"></div>
+            <button class="wkt-add-exercise" id="wktAddExercise">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Adicionar Exercício
+            </button>
+            <div style="height: 24px"></div>
+          </div>
+        </div>
+
+        <div class="wk-view wk-view--hidden" id="wkViewRest">
+          <div class="wkr-container">
+            <p class="wkr-label">DESCANSO</p>
+            <div class="wkr-ring">
+              <svg class="wkr-svg" viewBox="0 0 120 120">
+                <circle class="wkr-svg__track" cx="60" cy="60" r="50"/>
+                <circle class="wkr-svg__fill" id="wkrCircle" cx="60" cy="60" r="50"
+                  stroke-dasharray="314" stroke-dashoffset="0"/>
+              </svg>
+              <div class="wkr-center">
+                <span class="wkr-time" id="wkrTime">60</span>
+                <span class="wkr-time-label">seg</span>
+              </div>
+            </div>
+            <div class="wkr-next-block">
+              <p class="wkr-next-label">PRÓXIMO EXERCÍCIO</p>
+              <p class="wkr-next-name" id="wkrNextExName">—</p>
+            </div>
+            <div class="wkr-actions">
+              <button class="wkr-btn wkr-btn--skip" id="wkrSkip">Pular</button>
+              <button class="wkr-btn wkr-btn--add" id="wkrAdd">+15s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wk-view wk-view--hidden" id="wkViewSummary">
+          <div class="wks-scroll">
+            <div class="wks-header">
+              <div class="wks-trophy">🏆</div>
+              <h2 class="wks-title">Treino Concluído!</h2>
+              <p class="wks-sub">Missão cumprida, Caçador</p>
+            </div>
+            <div class="wks-stats">
+              <div class="wks-stat">
+                <span class="wks-stat__val" id="wksDuration">—</span>
+                <span class="wks-stat__label">Duração</span>
+              </div>
+              <div class="wks-stat">
+                <span class="wks-stat__val" id="wksVolume">—</span>
+                <span class="wks-stat__label">Volume kg</span>
+              </div>
+              <div class="wks-stat">
+                <span class="wks-stat__val" id="wksSeries">—</span>
+                <span class="wks-stat__label">Séries</span>
+              </div>
+            </div>
+            <div class="wks-xp-card">
+              <span class="wks-xp-label">XP Conquistado</span>
+              <span class="wks-xp-val" id="wksXP">+0 XP</span>
+            </div>
+            <div id="wksPrSection" style="display:none">
+              <p class="wks-pr-title">🏅 Recordes Pessoais</p>
+              <div id="wksPrList"></div>
+            </div>
+            <div id="wksSummaryList"></div>
+            <button class="wks-done-btn" id="wksDoneBtn">Voltar ao Início</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ░░ MISSÕES ░░ -->
+      <section class="screen" id="screen-missions" data-screen="missions">
+        <div class="placeholder-screen">
+          <div class="placeholder-screen__icon">⚔️</div>
+          <h2>Missões</h2>
+          <p>Sistema de missões em breve.<br/>Módulo pronto para integração.</p>
+          <span class="placeholder-screen__tag">missions.js</span>
+        </div>
+      </section>
+
+      <!-- ░░ SOCIAL ░░ -->
+      <section class="screen" id="screen-social" data-screen="social">
+        <div class="sc-screen">
+
+          <!-- ── HEADER ──────────────────────────────── -->
+          <div class="sc-header">
+            <div class="sc-header__left">
+              <h1 class="sc-header__title">Comunidade</h1>
+              <p class="sc-header__sub">Hunters reais. Resultados reais.</p>
+            </div>
+            <button class="sc-new-post-btn" id="socialNewPostBtn" aria-label="Novo post">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- ── FEED SOCIAL REAL ─────────────────────── -->
+          <div class="sc-section-label">Feed Global</div>
+          <div class="feed-list" id="feedList">
+            <!-- Preenchido pelo FeedScreen -->
+            <div class="feed-skeleton">
+              <div class="feed-skeleton__header">
+                <div class="feed-skeleton__avatar"></div>
+                <div class="feed-skeleton__lines">
+                  <div class="feed-skeleton__line feed-skeleton__line--w60"></div>
+                  <div class="feed-skeleton__line feed-skeleton__line--w40"></div>
+                </div>
+              </div>
+              <div class="feed-skeleton__body">
+                <div class="feed-skeleton__line feed-skeleton__line--w80"></div>
+                <div class="feed-skeleton__line feed-skeleton__line--w55"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── SEPARADOR ───────────────────────────── -->
+          <div class="sc-divider"></div>
+
+          <!-- ── COMUNIDADE TABS ─────────────────────── -->
+          <div class="sc-section-label">Atletas</div>
+          <div class="sc-tabs">
+            <button class="social-tab-btn social-tab-btn--active" id="socialTabDiscover">Descobrir</button>
+            <button class="social-tab-btn" id="socialTabFollowers">Seguidores</button>
+            <button class="social-tab-btn" id="socialTabFollowing">Seguindo</button>
+          </div>
+
+          <div class="sc-content" id="socialTabContent">
+            <div class="sc-skeleton">
+              <div class="sc-skeleton__avatar"></div>
+              <div class="sc-skeleton__lines">
+                <div class="sc-skeleton__line sc-skeleton__line--wide"></div>
+                <div class="sc-skeleton__line sc-skeleton__line--narrow"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:120px"></div>
+        </div>
+      </section>
+
+      <!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+      <!-- ░░       PERFIL ETAPA 4       ░░ -->
+      <!-- ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ -->
+      <section class="screen" id="screen-profile" data-screen="profile">
+        <div class="profile-scroll" id="profileScroll">
+
+          <!-- ═══ COVER + IDENTITY ═══ -->
+          <div class="prf-cover">
+            <div class="prf-cover__bg" id="prfCoverBg">
+              <div class="prf-cover__mesh"></div>
+            </div>
+
+            <!-- top actions -->
+            <div class="prf-cover__actions">
+              <button class="prf-icon-btn" id="profileEditBtn" aria-label="Editar perfil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button class="prf-icon-btn" id="socialShareBtn" aria-label="Compartilhar perfil">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                  <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- avatar -->
+            <div class="prf-avatar-wrap" id="profileAvatarWrap">
+              <div class="prf-avatar__ring-outer"></div>
+              <label class="prf-avatar prf-avatar--clickable" id="profileAvatar" for="profilePhotoInput" title="Trocar foto" role="button" aria-label="Trocar foto de perfil">
+                <img id="profileAvatarImg" src="" alt="" style="display:none" />
+                <span class="prf-avatar__initials" id="profileAvatarInitials">H</span>
+                <div class="prf-avatar__overlay">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                    <circle cx="12" cy="13" r="4"/>
+                  </svg>
+                  <span>Trocar</span>
+                </div>
+              </label>
+              <label class="prf-avatar__cam" for="profilePhotoInput" aria-label="Trocar foto de perfil" title="Trocar foto">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="13" height="13">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </label>
+              <input type="file" id="profilePhotoInput" accept="image/*" capture="environment" style="display:none" />
+            </div>
+          </div>
+
+          <!-- ═══ IDENTITY BLOCK ═══ -->
+          <div class="prf-identity">
+            <div class="prf-identity__row">
+              <h1 class="prf-name" id="profileName">Sung Jin-Woo</h1>
+              <div class="prf-rank-pill" id="profileRankBadge">
+                <span class="prf-rank-pill__dot" id="profileRankDot"></span>
+                <span class="prf-rank-pill__label" id="profileRankName">Bronze</span>
+              </div>
+            </div>
+            <p class="prf-bio" id="profileBio">Só existe uma direção: para cima. 💪</p>
+
+            <!-- social counters -->
+            <div class="prf-social-row">
+              <button class="prf-social-stat" id="socialFollowersBtn">
+                <span class="prf-social-stat__val" id="socialFollowersCount">0</span>
+                <span class="prf-social-stat__label">seguidores</span>
+              </button>
+              <div class="prf-social-dot"></div>
+              <button class="prf-social-stat" id="socialFollowingBtn">
+                <span class="prf-social-stat__val" id="socialFollowingCount">0</span>
+                <span class="prf-social-stat__label">seguindo</span>
+              </button>
+              <div class="prf-social-dot"></div>
+              <button class="prf-social-stat">
+                <span class="prf-social-stat__val" id="socialPostsCount">0</span>
+                <span class="prf-social-stat__label">posts</span>
+              </button>
+            </div>
+
+            <!-- CTA row -->
+            <div class="prf-cta-row">
+              <button class="prf-follow-btn" id="socialFollowBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="14" height="14">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <line x1="19" y1="8" x2="19" y2="14"/>
+                  <line x1="22" y1="11" x2="16" y2="11"/>
+                </svg>
+                <span id="socialFollowLabel">Seguir</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ═══ XP + LEVEL CARD ═══ -->
+          <div class="prf-xp-card">
+            <div class="prf-xp-card__left">
+              <div class="prf-level-circle">
+                <svg class="prf-level-svg" viewBox="0 0 56 56">
+                  <circle class="prf-level-svg__track" cx="28" cy="28" r="24"/>
+                  <circle class="prf-level-svg__fill" cx="28" cy="28" r="24" id="profileLevelArc"/>
+                </svg>
+                <div class="prf-level-center">
+                  <span class="prf-level-num" id="profileLevel">7</span>
+                  <span class="prf-level-lbl">LVL</span>
+                </div>
+              </div>
+            </div>
+            <div class="prf-xp-card__right">
+              <div class="prf-xp-top">
+                <span class="prf-xp-title">Progresso de XP</span>
+                <span class="prf-xp-nums"><span id="profileXPCur">320</span> / <span id="profileXPNext">500</span></span>
+              </div>
+              <div class="prf-xp-track">
+                <div class="prf-xp-fill" id="profileXPFill"></div>
+                <div class="prf-xp-glow" id="profileXPGlow"></div>
+              </div>
+              <div class="prf-xp-bottom">
+                <span class="prf-xp-streak"><span id="profileStreak">12</span> dias seguidos 🔥</span>
+                <span class="prf-xp-next">→ Nív. <span id="profileLevelNext">8</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ RANK PROGRESSION ═══ -->
+          <div class="prf-section">
+            <div class="prf-section__hd">
+              <span class="prf-section__title">Rank Fitness</span>
+              <span class="prf-section__sub" id="profileRankBadgeLabel">Bronze</span>
+            </div>
+            <div class="prf-rank-track">
+              <div class="prf-rank-line"></div>
+              <div class="prf-rank-track__items">
+                <div class="prf-rank-node prf-rank-node--done" data-rank="iron">
+                  <div class="prf-rank-node__dot">
+                    <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+                  </div>
+                  <span class="prf-rank-node__lbl">Ferro</span>
+                </div>
+                <div class="prf-rank-node prf-rank-node--active" data-rank="bronze">
+                  <div class="prf-rank-node__dot">
+                    <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+                  </div>
+                  <span class="prf-rank-node__lbl">Bronze</span>
+                </div>
+                <div class="prf-rank-node" data-rank="silver">
+                  <div class="prf-rank-node__dot">
+                    <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+                  </div>
+                  <span class="prf-rank-node__lbl">Prata</span>
+                </div>
+                <div class="prf-rank-node" data-rank="gold">
+                  <div class="prf-rank-node__dot">
+                    <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+                  </div>
+                  <span class="prf-rank-node__lbl">Ouro</span>
+                </div>
+                <div class="prf-rank-node" data-rank="elite">
+                  <div class="prf-rank-node__dot">
+                    <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+                  </div>
+                  <span class="prf-rank-node__lbl">Elite</span>
+                </div>
+                <div class="prf-rank-node prf-rank-node--monarch" data-rank="monarch">
+                  <div class="prf-rank-node__dot">
+                    <svg viewBox="0 0 16 16" width="10" height="10" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11l-4.5 3L5 9 1 6h5z"/></svg>
+                  </div>
+                  <span class="prf-rank-node__lbl">Monarca</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ STATS 2×3 ═══ -->
+          <div class="prf-section">
+            <div class="prf-section__hd">
+              <span class="prf-section__title">Estatísticas</span>
+            </div>
+            <div class="prf-stats-grid">
+              <div class="prf-stat">
+                <div class="prf-stat__icon prf-stat__icon--purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M6.5 6.5h11M6.5 17.5h11M3 8.5h2M3 15.5h2M19 8.5h2M19 15.5h2"/>
+                    <rect x="6" y="9" width="12" height="6" rx="1"/>
+                  </svg>
+                </div>
+                <span class="prf-stat__val" id="statTotalWorkouts">0</span>
+                <span class="prf-stat__lbl">Treinos</span>
+              </div>
+              <div class="prf-stat">
+                <div class="prf-stat__icon prf-stat__icon--blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12,6 12,12 16,14"/>
+                  </svg>
+                </div>
+                <span class="prf-stat__val" id="statTotalTime">0h</span>
+                <span class="prf-stat__lbl">Horas</span>
+              </div>
+              <div class="prf-stat">
+                <div class="prf-stat__icon prf-stat__icon--gold">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2"/>
+                  </svg>
+                </div>
+                <span class="prf-stat__val" id="statTotalPRs">0</span>
+                <span class="prf-stat__lbl">PRs</span>
+              </div>
+              <div class="prf-stat">
+                <div class="prf-stat__icon prf-stat__icon--orange">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                  </svg>
+                </div>
+                <span class="prf-stat__val" id="statBestStreak">0</span>
+                <span class="prf-stat__lbl">Melhor Streak</span>
+              </div>
+              <div class="prf-stat">
+                <div class="prf-stat__icon prf-stat__icon--green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/>
+                    <polyline points="17,6 23,6 23,12"/>
+                  </svg>
+                </div>
+                <span class="prf-stat__val" id="statTotalVolume">0t</span>
+                <span class="prf-stat__lbl">Volume</span>
+              </div>
+              <div class="prf-stat">
+                <div class="prf-stat__icon prf-stat__icon--purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <polygon points="13,2 3,14 12,14 11,22 21,10 12,10 13,2"/>
+                  </svg>
+                </div>
+                <span class="prf-stat__val" id="statTotalXP">0</span>
+                <span class="prf-stat__lbl">XP Total</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ POSTS ═══ -->
+          <div class="prf-section prf-section--posts">
+            <div class="prf-section__hd">
+              <span class="prf-section__title">Atividade</span>
+              <button class="prf-new-post-btn" id="socialNewPostBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="13" height="13">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                Post
+              </button>
+            </div>
+            <div class="prf-posts-feed" id="socialPostsGrid">
+              <div class="prf-posts-empty" id="socialPostsEmpty">
+                <div class="prf-posts-empty__icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="28" height="28">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21,15 16,10 5,21"/>
+                  </svg>
+                </div>
+                <span class="prf-posts-empty__title">Nenhuma atividade ainda</span>
+                <span class="prf-posts-empty__sub">Registre treinos e compartilhe sua evolução</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:32px"></div>
+
+          <!-- ═══ LOGOUT ═══ -->
+          <div style="padding: 0 var(--page-pad, 20px) 8px;">
+            <button class="auth-logout-btn" id="profileLogoutBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16,17 21,12 16,7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              Sair da conta
+            </button>
+          </div>
+
+          <div style="height:32px"></div>
+        </div>
+
+        <!-- MODAL: NOVO POST -->
+        <div class="profile-edit-modal" id="socialPostModal">
+          <div class="profile-edit-sheet">
+            <div class="profile-edit-sheet__handle"></div>
+            <div class="profile-edit-sheet__header">
+              <h3 class="profile-edit-sheet__title">Novo Post</h3>
+              <button class="profile-edit-sheet__close" id="socialPostModalClose" aria-label="Fechar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div class="profile-edit-body">
+              <div class="profile-field">
+                <label class="profile-field__label">Título do treino</label>
+                <input class="profile-field__input" id="postTitle" type="text" placeholder="Ex: Peito + Tríceps 🔥" maxlength="50" />
+              </div>
+              <div class="profile-field">
+                <label class="profile-field__label">Descrição</label>
+                <input class="profile-field__input" id="postDesc" type="text" placeholder="Como foi o treino? Detalhes, PRs..." maxlength="120" />
+              </div>
+              <div class="social-post-emoji-row" id="socialPostEmojiRow">
+                <span class="social-post-emoji-label">Tipo:</span>
+                <button class="social-emoji-btn social-emoji-btn--active" data-emoji="💪">💪</button>
+                <button class="social-emoji-btn" data-emoji="🏋️">🏋️</button>
+                <button class="social-emoji-btn" data-emoji="🔥">🔥</button>
+                <button class="social-emoji-btn" data-emoji="🦵">🦵</button>
+                <button class="social-emoji-btn" data-emoji="⚡">⚡</button>
+                <button class="social-emoji-btn" data-emoji="🏃">🏃</button>
+              </div>
+              <button class="profile-save-btn" id="socialPostSaveBtn">Publicar Post</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODAL: SEGUIDORES/SEGUINDO -->
+        <div class="profile-edit-modal" id="socialListModal">
+          <div class="profile-edit-sheet">
+            <div class="profile-edit-sheet__handle"></div>
+            <div class="profile-edit-sheet__header">
+              <h3 class="profile-edit-sheet__title" id="socialListTitle">Seguidores</h3>
+              <button class="profile-edit-sheet__close" id="socialListModalClose" aria-label="Fechar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div class="profile-edit-body" id="socialListBody"></div>
+          </div>
+        </div>
+
+        <!-- MODAL: EDITAR PERFIL -->
+        <div class="profile-edit-modal" id="profileEditModal">
+          <div class="profile-edit-sheet">
+            <div class="profile-edit-sheet__handle"></div>
+            <div class="profile-edit-sheet__header">
+              <h3 class="profile-edit-sheet__title">Editar Perfil</h3>
+              <button class="profile-edit-sheet__close" id="profileEditClose" aria-label="Fechar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <div class="profile-edit-body">
+              <!-- ── FOTO DE PERFIL ── -->
+              <div class="edit-photo-section">
+                <div class="edit-photo-preview" id="editPhotoPreview">
+                  <img id="editPhotoImg" src="" alt="" style="display:none" />
+                  <span class="edit-photo-initials" id="editPhotoInitials">H</span>
+                </div>
+                <div class="edit-photo-actions">
+                  <label class="edit-photo-btn edit-photo-btn--primary" for="profilePhotoInput" role="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                      <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    Alterar foto
+                  </label>
+                  <button class="edit-photo-btn edit-photo-btn--remove" id="removePhotoBtn" style="display:none">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
+                    </svg>
+                    Remover foto
+                  </button>
+                </div>
+              </div>
+
+              <div class="profile-field">
+                <label class="profile-field__label">Nome</label>
+                <input class="profile-field__input" id="editName" type="text" placeholder="Seu nome" maxlength="30" />
+              </div>
+              <div class="profile-field">
+                <label class="profile-field__label">Bio</label>
+                <input class="profile-field__input" id="editBio" type="text" placeholder="Sua motivação..." maxlength="60" />
+              </div>
+              <button class="profile-save-btn" id="profileSaveBtn">Salvar Alterações</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ── BOTTOM NAV ──────────────── -->
+    <nav class="bottom-nav" id="bottomNav">
+      <button class="nav-item nav-item--active" data-nav="home" aria-label="Home">
+        <div class="nav-item__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9,22 9,12 15,12 15,22"/>
+          </svg>
+        </div>
+        <span class="nav-item__label">Home</span>
+        <div class="nav-item__indicator"></div>
+      </button>
+      <button class="nav-item" data-nav="workout" aria-label="Treino">
+        <div class="nav-item__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6.5 6.5h11M6.5 17.5h11M3 8.5h2M3 15.5h2M19 8.5h2M19 15.5h2"/>
+            <rect x="6" y="9" width="12" height="6" rx="1"/>
+          </svg>
+        </div>
+        <span class="nav-item__label">Treino</span>
+        <div class="nav-item__indicator"></div>
+      </button>
+      <button class="nav-item nav-item--center" data-nav="workout" aria-label="Começar Treino">
+        <div class="nav-item__center-ring"></div>
+        <div class="nav-item__center-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5,3 19,12 5,21 5,3"/>
+          </svg>
+        </div>
+      </button>
+      <button class="nav-item" data-nav="missions" aria-label="Missões">
+        <div class="nav-item__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2"/>
+          </svg>
+        </div>
+        <span class="nav-item__label">Missões</span>
+        <div class="nav-item__indicator"></div>
+      </button>
+      <button class="nav-item" data-nav="profile" aria-label="Perfil">
+        <div class="nav-item__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <span class="nav-item__label">Perfil</span>
+        <div class="nav-item__indicator"></div>
+      </button>
+    </nav>
+
+    <!-- ── MODAL: ESCOLHER EXERCÍCIO ── -->
+    <div class="modal-overlay" id="exercisePickerOverlay">
+      <div class="modal-sheet" id="exercisePickerSheet">
+        <div class="modal-sheet__handle"></div>
+        <div class="modal-sheet__header">
+          <h3 class="modal-sheet__title">Escolher Exercício</h3>
+          <button class="modal-sheet__close" id="exercisePickerClose" aria-label="Fechar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="16" height="16">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="exerciseSearch" placeholder="Buscar exercício..." autocomplete="off" />
+        </div>
+        <div class="modal-filter" id="exerciseCategoryFilter"></div>
+        <div class="modal-list" id="exercisePickerList"></div>
+      </div>
+    </div>
+
+    <!-- ── MODAL: COMENTÁRIOS ── -->
+    <div class="comment-modal" id="commentModal" role="dialog" aria-modal="true" aria-label="Comentários">
+      <div class="comment-modal__sheet">
+        <div class="comment-modal__header">
+          <h3 class="comment-modal__title">Comentários</h3>
+          <button class="comment-modal__close" id="commentModalClose" aria-label="Fechar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="comment-list" id="commentList"></div>
+        <div class="comment-input-row">
+          <textarea class="comment-input" id="commentInput" placeholder="Escreva um comentário..." rows="1" maxlength="300"></textarea>
+          <button class="comment-send-btn" id="commentSendBtn" aria-label="Enviar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TOAST ── -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ── XP POPUP ── -->
+    <div class="xp-popup" id="xpPopup"></div>
+
+  </div><!-- /app -->
+
+  <!-- ╔══════════════════════════════════════════════════╗ -->
+  <!-- ║          AUTH SCREEN — LOGIN / CADASTRO          ║ -->
+  <!-- ╚══════════════════════════════════════════════════╝ -->
+  <div id="auth-screen" class="auth-screen hidden">
+
+    <!-- Plano de fundo — marca visual sutil -->
+    <div class="auth-bg">
+      <div class="auth-bg__orb auth-bg__orb--1"></div>
+      <div class="auth-bg__orb auth-bg__orb--2"></div>
+    </div>
+
+    <div class="auth-container">
+
+      <!-- Logo -->
+      <div class="auth-logo">
+        <div class="auth-logo__emblem">
+          <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="30,4 56,18 56,42 30,56 4,42 4,18" stroke="url(#authHexGrad)" stroke-width="1.5" fill="none"/>
+            <path d="M22 20 L30 14 L38 20 L38 32 L30 38 L22 32 Z" fill="url(#authCoreGrad)" opacity="0.9"/>
+            <path d="M30 18 L34 22 L34 30 L30 34 L26 30 L26 22 Z" fill="url(#authInnerGrad)"/>
+            <defs>
+              <linearGradient id="authHexGrad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+              <linearGradient id="authCoreGrad" x1="22" y1="14" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#a855f7" stop-opacity="0.6"/><stop offset="100%" stop-color="#4c1d95" stop-opacity="0.9"/>
+              </linearGradient>
+              <linearGradient id="authInnerGrad" x1="26" y1="18" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e9d5ff"/><stop offset="100%" stop-color="#a855f7"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="auth-logo__text">
+          <span class="auth-logo__name">HUNTER</span>
+          <span class="auth-logo__version">V2</span>
+        </div>
+      </div>
+
+      <!-- Card do formulário -->
+      <div class="auth-card">
+
+        <!-- Cabeçalho -->
+        <div class="auth-card__header">
+          <h1 class="auth-card__title" id="authTitle">Bem-vindo de volta</h1>
+          <p class="auth-card__subtitle" id="authSubtitle">Continue sua evolução</p>
+        </div>
+
+        <!-- Feedback de sucesso -->
+        <div class="auth-success" id="authSuccess"></div>
+
+        <!-- Campos do formulário -->
+        <div class="auth-fields">
+
+          <!-- Nome (apenas no cadastro) -->
+          <div class="auth-field-group" id="authNameGroup" style="display:none">
+            <label class="auth-label" for="authName">Nome</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+              <input
+                class="auth-input"
+                type="text"
+                id="authName"
+                placeholder="Seu nome"
+                autocomplete="name"
+                maxlength="48"
+              />
+            </div>
+          </div>
+
+          <!-- E-mail -->
+          <div class="auth-field-group">
+            <label class="auth-label" for="authEmail">E-mail</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+              <input
+                class="auth-input"
+                type="email"
+                id="authEmail"
+                placeholder="seu@email.com"
+                autocomplete="email"
+                inputmode="email"
+              />
+            </div>
+          </div>
+
+          <!-- Senha -->
+          <div class="auth-field-group">
+            <label class="auth-label" for="authPassword">Senha</label>
+            <div class="auth-input-wrap">
+              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input
+                class="auth-input"
+                type="password"
+                id="authPassword"
+                placeholder="Mínimo 6 caracteres"
+                autocomplete="current-password"
+              />
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Mensagem de erro -->
+        <div class="auth-error" id="authError"></div>
+
+        <!-- Botão de submit -->
+        <button class="auth-submit-btn" id="authSubmitBtn" type="button">
+          <span class="auth-btn-text" id="authBtnText">Entrar</span>
+          <span class="auth-spinner" id="authSpinner" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+          </span>
+        </button>
+
+        <!-- Alternar modo -->
+        <div class="auth-toggle">
+          <span class="auth-toggle__msg" id="authToggleMsg">Ainda não tem conta?</span>
+          <button class="auth-toggle__link" id="authToggleLink" type="button">Criar conta</button>
+        </div>
+
+      </div><!-- /auth-card -->
+
+      <!-- Tagline -->
+      <p class="auth-tagline">Evolua. Treine. Domine.</p>
+
+    </div><!-- /auth-container -->
+  </div><!-- /auth-screen -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       SCRIPTS — defer garante HTML renderizado antes do JS
+       Ordem: core → firebase → módulos → app
+  ══════════════════════════════════════════════════════════ -->
+
+  <!-- ═══ CORE — Infraestrutura base (carrega sempre) ═══════ -->
+  <!-- ════════════════════════════════════════════════════════════
+       SCRIPTS — Estratégia de carregamento em 3 camadas:
+       1. CRÍTICO (defer): core + firebase/auth → monta login
+       2. ESSENCIAL (defer): profile.js contém Splash + Home_Render
+       3. LAZY (carregados pelo LazyLoader após login): tudo o mais
+  ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- ── CAMADA 1: CORE — Infraestrutura mínima ──────────────── -->
+  <script defer src="js/core/state.js"></script>
+  <script defer src="js/core/storage.js"></script>
+  <script defer src="js/core/utils.js"></script>
+  <script defer src="js/core/bus.js"></script>
+  <script defer src="js/core/router.js"></script>
+  <script defer src="js/core/loader.js"></script>
+
+  <!-- ── CAMADA 2: FIREBASE — config primeiro, auth depois ──────── -->
+  <!-- config.js: única chamada de initializeApp + singleton Firebase -->
+  <!-- auth.js:   login/cadastro/sessão — sem Firestore              -->
+  <!-- firestore.js e sync.js são carregados lazily após login        -->
+  <script defer src="js/firebase/config.js"></script>
+  <script defer src="js/firebase/auth.js"></script>
+
+  <!-- ── CAMADA 3: PROFILE.JS — contém Splash + Home_Render ──── -->
+  <!-- Necessário cedo porque Splash.init() é chamado no boot     -->
+  <script defer src="js/profile/profile.js"></script>
+  <script defer src="js/profile/stats.js"></script>
+
+  <!-- ── CAMADA 4: APP — Boot principal (último da cadeia) ───── -->
+  <script defer src="js/app.js"></script>
+
+  <!-- ── MÓDULOS LAZY — carregados pelo LazyLoader após login ── -->
+  <!-- NÃO usar defer aqui: o LazyLoader injeta dinamicamente     -->
+  <!--  js/firebase/firestore.js   (pós-login)                    -->
+  <!--  js/firebase/sync.js        (pós-login)                    -->
+  <!--  js/workout/workout-ui.js   (ao abrir treino)              -->
+  <!--  js/workout/prs.js          (ao abrir treino)              -->
+  <!--  js/workout/workout-history.js                             -->
+  <!--  js/workout/workout-engine.js                              -->
+  <!--  js/social/feed.js          (ao abrir social)              -->
+  <!--  js/social/followers.js     (ao abrir social)              -->
+  <!--  js/social/likes.js         (ao abrir social)              -->
+  <!--  js/social/comments.js      (ao abrir social)              -->
+  <!--  js/social/notifications.js (pós-login)                    -->
+  <!--  js/nutrition/foods.js      (ao abrir nutrição)            -->
+  <!--  js/nutrition/nutri-ai.js   (ao abrir nutrição)            -->
+</body>
+</html>

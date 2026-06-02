@@ -1,0 +1,389 @@
+/* ═══════════════════════════════════════════════════════
+   AUTH SCREEN — Login / Cadastro
+   Otimizado para performance: sem blur, sem animações
+   durante digitação, inputs com resposta instantânea.
+═══════════════════════════════════════════════════════ */
+
+/* ── BASE ───────────────────────────────────────────── */
+.auth-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-base);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.auth-screen.hidden { display: none; }
+
+/* ── BACKGROUND ORBS ─────────────────────────────────
+   Sem blur (filter:blur é muito pesado em mobile).
+   Sem animação infinita (consome GPU constantemente).
+   Gradiente simples e estático.
+──────────────────────────────────────────────────── */
+.auth-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.auth-bg__orb {
+  position: absolute;
+  border-radius: 50%;
+  /* REMOVIDO: filter: blur(80px) — bloqueava compositing */
+  /* REMOVIDO: animation infinita — consumia GPU durante digitação */
+  opacity: 0.08;
+}
+
+.auth-bg__orb--1 {
+  width: 280px;
+  height: 280px;
+  top: -60px;
+  right: -40px;
+  background: radial-gradient(circle at 40% 40%, #7c3aed 0%, transparent 70%);
+}
+
+.auth-bg__orb--2 {
+  width: 200px;
+  height: 200px;
+  bottom: -30px;
+  left: -40px;
+  background: radial-gradient(circle at 60% 60%, #4c1d95 0%, transparent 70%);
+}
+
+/* ── CONTAINER ──────────────────────────────────────── */
+.auth-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+/* ── LOGO ────────────────────────────────────────────── */
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.auth-logo__emblem {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.auth-logo__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.auth-logo__name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: var(--fw-extrabold);
+  letter-spacing: 0.15em;
+  color: var(--text-primary);
+}
+
+.auth-logo__version {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.3em;
+  color: var(--accent-bright);
+  margin-top: 2px;
+}
+
+/* ── CARD ────────────────────────────────────────────── */
+.auth-card {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-md);
+  border-radius: 20px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* Sem backdrop-filter: blur — pesado demais */
+}
+
+/* ── HEADER ─────────────────────────────────────────── */
+.auth-card__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auth-card__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+  letter-spacing: var(--ls-tight);
+  line-height: 1.15;
+}
+
+.auth-card__subtitle {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-weight: var(--fw-regular);
+}
+
+/* ── FIELDS ─────────────────────────────────────────── */
+.auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-label {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-icon {
+  position: absolute;
+  left: 14px;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex-shrink: 0;
+  /* Promove para camada própria — evita repaint durante digitação */
+  will-change: auto;
+}
+
+/* ── INPUT — otimizado para resposta instantânea ────────
+   Regras chave:
+   · Sem transition em box-shadow (causa repaint pesado)
+   · border-color transition mínima (apenas cor, sem geometria)
+   · will-change: border-color informa ao browser com antecedência
+   · user-select: text garante seleção em todos os browsers mobile
+   · touch-action: manipulation remove delay de 300ms do iOS
+   · -webkit-appearance: none remove estilos nativos que podem travar
+──────────────────────────────────────────────────────── */
+.auth-input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-md);
+  border-radius: 12px;
+  padding: 14px 14px 14px 42px;
+  font-family: var(--font-body);
+  font-size: 16px; /* 16px exato: evita zoom automático no iOS */
+  font-weight: var(--fw-regular);
+  color: var(--text-primary);
+  outline: none;
+  /* SIMPLIFICADO: só anima border-color, sem box-shadow */
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+  /* Garante seleção de texto em mobile */
+  user-select: text;
+  -webkit-user-select: text;
+  /* Remove delay de toque de 300ms */
+  touch-action: manipulation;
+  /* Evita que o browser re-faça layout durante digitação */
+  will-change: border-color;
+  /* Força aceleração de hardware para o elemento */
+  transform: translateZ(0);
+  /* Evita rendering bugs em alguns Android */
+  backface-visibility: hidden;
+}
+
+.auth-input::placeholder {
+  color: var(--text-muted);
+  /* Placeholder não precisa de user-select */
+  user-select: none;
+}
+
+/* Focus: só muda a cor da borda — sem box-shadow, sem blur, sem glow */
+.auth-input:focus {
+  border-color: var(--accent-bright);
+  /* SEM box-shadow: era a causa principal do lag ao focar */
+}
+
+/* ── ERROR / SUCCESS ────────────────────────────────── */
+.auth-error {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--danger);
+  background: rgba(220,38,38,0.08);
+  border: 1px solid rgba(220,38,38,0.2);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: none;
+  line-height: 1.4;
+}
+
+.auth-error--visible { display: block; }
+
+.auth-success {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--success);
+  background: var(--success-dim);
+  border: 1px solid rgba(22,163,74,0.2);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: none;
+  line-height: 1.4;
+}
+
+.auth-success--visible { display: block; }
+
+/* ── SUBMIT BUTTON ──────────────────────────────────── */
+.auth-submit-btn {
+  position: relative;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--accent-dim), var(--accent));
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.06em;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  /* Só transform no active — sem box-shadow animado */
+  transition: transform 0.1s, opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+}
+
+.auth-submit-btn:active:not(:disabled) {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-btn-text {
+  transition: opacity 0.15s;
+}
+
+/* Spinner de loading */
+.auth-spinner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  animation: authSpin 0.8s linear infinite;
+}
+
+.auth-spinner svg {
+  width: 100%;
+  height: 100%;
+  stroke: #fff;
+}
+
+@keyframes authSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── TOGGLE LOGIN/CADASTRO ──────────────────────────── */
+.auth-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.auth-toggle__msg {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.auth-toggle__link {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-bright);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── TAGLINE ─────────────────────────────────────────── */
+.auth-tagline {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ── LOGOUT BUTTON ─────────────────────────────────── */
+.auth-logout-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  background: transparent;
+  border: 1px solid rgba(220,38,38,0.2);
+  border-radius: 12px;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--danger);
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.auth-logout-btn:active {
+  background: rgba(220,38,38,0.08);
+}
+
+/* ── PAUSA DE ANIMAÇÕES DURANTE DIGITAÇÃO ─────────────
+   Quando o usuário está digitando (classe adicionada via JS),
+   todas as animações CSS da tela de auth são pausadas.
+   Isso libera GPU para processar o input do teclado.
+──────────────────────────────────────────────────── */
+.auth-screen.is-typing * {
+  animation-play-state: paused !important;
+}

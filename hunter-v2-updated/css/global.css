@@ -1,0 +1,409 @@
+/* ═══════════════════════════════════════════════════════
+   HUNTER V2 — DESIGN SYSTEM — REFINED
+   Premium Dark · Neon Purple Minimal · Fitness Premium
+   Inspiração: Hevy · Strava · iOS Fitness
+═══════════════════════════════════════════════════════ */
+
+/* ── 1. TOKENS ──────────────────────────────────────── */
+:root {
+  /* Backgrounds — mais escuros, mais puros */
+  --bg-base:        #080810;
+  --bg-surface:     #0d0d18;
+  --bg-card:        #10101e;
+  --bg-card-2:      #121220;
+  --bg-glass:       rgba(13,13,24,0.92);
+
+  /* Purple palette — refinado, menos saturado */
+  --purple-900:     #1a0933;
+  --purple-800:     #260d52;
+  --purple-700:     #3d1878;
+  --purple-600:     #5b21b6;
+  --purple-500:     #6d28d9;
+  --purple-400:     #7c3aed;
+  --purple-300:     #8b5cf6;
+  --purple-200:     #a78bfa;
+  --purple-100:     #ddd6fe;
+
+  /* Accent — mais silencioso, mais elegante */
+  --accent:         #9333ea;
+  --accent-bright:  #a855f7;
+  --accent-dim:     #6d28d9;
+  --accent-glow:    rgba(147,51,234,0.18);
+  --accent-glow-sm: rgba(147,51,234,0.10);
+  --accent-glow-xs: rgba(147,51,234,0.05);
+
+  /* Text */
+  --text-primary:   #ece8ff;
+  --text-secondary: #8b83b0;
+  --text-muted:     #40395e;
+
+  /* Borders — mais sutis */
+  --border:         rgba(147,51,234,0.08);
+  --border-md:      rgba(147,51,234,0.14);
+  --border-active:  rgba(147,51,234,0.35);
+
+  /* Status */
+  --success:        #16a34a;
+  --success-dim:    rgba(22,163,74,0.12);
+  --warning:        #d97706;
+  --danger:         #dc2626;
+
+  /* ── TYPOGRAPHY — Inter + Manrope Premium System ── */
+  --font-display: 'Manrope', sans-serif;   /* Titles, stats, highlights */
+  --font-body:    'Inter', sans-serif;     /* Body, labels, UI text */
+  --font-mono:    'Inter', monospace;      /* Numbers, data */
+
+  /* Type scale — modular, mobile-first */
+  --text-2xs:  0.65rem;   /* 10.4px — micro labels */
+  --text-xs:   0.72rem;   /* 11.5px — captions */
+  --text-sm:   0.82rem;   /* 13px   — secondary text */
+  --text-base: 0.92rem;   /* 14.7px — body */
+  --text-md:   1rem;      /* 16px   — default */
+  --text-lg:   1.12rem;   /* 18px   — card titles */
+  --text-xl:   1.3rem;    /* 20.8px — section titles */
+  --text-2xl:  1.6rem;    /* 25.6px — screen titles */
+  --text-3xl:  2rem;      /* 32px   — hero numbers */
+  --text-4xl:  2.6rem;    /* 41.6px — large stats */
+
+  /* Font weights */
+  --fw-regular:   400;
+  --fw-medium:    500;
+  --fw-semibold:  600;
+  --fw-bold:      700;
+  --fw-extrabold: 800;
+
+  /* Letter spacing — refined for premium feel */
+  --ls-tight:  -0.025em;
+  --ls-normal: -0.01em;
+  --ls-wide:    0.02em;
+  --ls-wider:   0.06em;
+  --ls-widest:  0.12em;
+
+  /* Line heights */
+  --lh-tight:  1.1;
+  --lh-snug:   1.25;
+  --lh-base:   1.4;
+  --lh-relaxed: 1.6;
+
+  /* Spacing — sistema premium expandido, mais respiro */
+  --space-2xs: 4px;
+  --space-xs:  6px;
+  --space-sm:  10px;
+  --space-md:  18px;
+  --space-lg:  28px;
+  --space-xl:  40px;
+  --space-2xl: 56px;
+
+  /* Section gaps — espaçamento entre seções */
+  --gap-card:    14px;   /* entre cards */
+  --gap-section: 20px;   /* entre seções */
+  --gap-inline:  10px;   /* gap interno de linha */
+  --gap-tight:   6px;    /* gap pequeno */
+  --gap-loose:   24px;   /* gap amplo */
+
+  /* Padding interno dos cards */
+  --pad-card:    20px;
+  --pad-card-sm: 16px;
+  --pad-section: 24px;   /* padding lateral de seções fora de cards */
+
+  /* Radius — mais refinado, mais clean */
+  --radius-sm:   6px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   22px;
+  --radius-full: 999px;
+
+  /* Shadows — muito mais sutis */
+  --shadow-card:    0 1px 12px rgba(0,0,0,0.4);
+  --shadow-purple:  0 0 20px rgba(147,51,234,0.12);
+  --shadow-glow:    0 0 32px rgba(147,51,234,0.18);
+
+  /* Layout */
+  --topbar-h:     56px;
+  --bottomnav-h:  74px;
+  --safe-bottom:  env(safe-area-inset-bottom, 0px);
+  --page-pad:     20px;
+
+  /* Transitions — mais rápidas e mais naturais */
+  --t-fast:   120ms cubic-bezier(0.4, 0, 0.2, 1);
+  --t-base:   220ms cubic-bezier(0.4, 0, 0.2, 1);
+  --t-slow:   360ms cubic-bezier(0.4, 0, 0.2, 1);
+  --t-spring: 420ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* ── 2. RESET ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--ls-normal);
+  line-height: var(--lh-base);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input { font-family: var(--font-body); }
+a { text-decoration: none; color: inherit; }
+
+/* ── 3. UTILITY ─────────────────────────────────────── */
+.hidden { display: none !important; }
+.text-purple { color: var(--accent); }
+
+/* ── TYPOGRAPHY UTILITIES — Premium Type Scale ──────── */
+/* Display / Manrope headings */
+.t-display    { font-family: var(--font-display); font-weight: var(--fw-extrabold); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); }
+.t-title      { font-family: var(--font-display); font-weight: var(--fw-bold);      letter-spacing: var(--ls-normal); line-height: var(--lh-snug); }
+/* Body / Inter text */
+.t-body       { font-family: var(--font-body); font-weight: var(--fw-regular); letter-spacing: var(--ls-normal); line-height: var(--lh-base); }
+.t-label      { font-family: var(--font-body); font-weight: var(--fw-semibold); font-size: var(--text-xs); letter-spacing: var(--ls-wider); text-transform: uppercase; }
+.t-caption    { font-family: var(--font-body); font-weight: var(--fw-medium);  font-size: var(--text-2xs); color: var(--text-muted); letter-spacing: var(--ls-wide); }
+/* Numeric data — Manrope tabular feel */
+.t-stat       { font-family: var(--font-display); font-weight: var(--fw-extrabold); letter-spacing: var(--ls-tight); font-variant-numeric: tabular-nums; }
+.t-stat-unit  { font-family: var(--font-body); font-weight: var(--fw-medium); font-size: var(--text-xs); opacity: 0.6; letter-spacing: var(--ls-normal); }
+/* Button */
+.t-btn        { font-family: var(--font-body); font-weight: var(--fw-semibold); letter-spacing: var(--ls-wide); }
+
+
+/* ── 4. SPLASH — refinado, mais silencioso ──────────── */
+.splash {
+  position: fixed; inset: 0;
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 52px;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+.splash.fade-out { opacity: 0; }
+
+.splash__logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: splashEntrance 0.7s var(--t-spring) both;
+}
+
+@keyframes splashEntrance {
+  from { opacity: 0; transform: translateY(12px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.splash__emblem {
+  width: 64px; height: 64px;
+  /* sem pulse excessivo — apenas filtro suave */
+  filter: drop-shadow(0 0 12px rgba(147,51,234,0.45));
+}
+
+.splash__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: var(--ls-widest);
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+.splash__version {
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--ls-widest);
+  color: var(--accent-bright);
+  font-weight: var(--fw-medium);
+  opacity: 0.75;
+  text-transform: uppercase;
+}
+
+.splash__bar-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: 160px;
+  animation: fadeInUp 0.5s ease 0.4s both;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.splash__bar {
+  width: 100%; height: 1px;
+  background: var(--border-md);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.splash__bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent-bright));
+  border-radius: var(--radius-full);
+  animation: barLoad 0.65s ease forwards;
+}
+@keyframes barLoad {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
+.splash__status {
+  font-size: var(--text-xs);
+  letter-spacing: var(--ls-wider);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-weight: var(--fw-medium);
+  text-transform: uppercase;
+}
+
+/* ── 5. APP SHELL ───────────────────────────────────── */
+.app {
+  position: fixed; inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 6. TOPBAR — limpa, sem excesso ─────────────────── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: var(--topbar-h);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--page-pad);
+  background: rgba(8,8,16,0.95);
+  /* backdrop-filter removido: pesado em mobile, especialmente durante digitação */
+  border-bottom: 1px solid var(--border);
+  transition: opacity var(--t-base), transform var(--t-base);
+}
+
+.topbar--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar__icon {
+  width: 24px; height: 24px;
+  color: var(--accent);
+  /* sem glow no topbar — mais limpo */
+}
+
+.topbar__name {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: var(--ls-widest);
+  color: var(--text-primary);
+  text-transform: uppercase;
+}
+.topbar__name em {
+  font-style: normal;
+  color: var(--accent-bright);
+}
+
+.topbar__actions { display: flex; align-items: center; gap: 2px; }
+
+.topbar__btn {
+  position: relative;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-full);
+  transition: background var(--t-fast);
+}
+.topbar__btn:active { background: var(--accent-glow-xs); }
+.topbar__btn svg { width: 18px; height: 18px; color: var(--text-secondary); }
+
+.topbar__badge {
+  position: absolute; top: 5px; right: 5px;
+  width: 12px; height: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  font-weight: var(--fw-bold);
+  border-radius: var(--radius-full);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.topbar__avatar {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--purple-500), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: var(--fw-bold); font-size: var(--text-xs);
+  border: 1.5px solid var(--border-active);
+}
+
+/* ── 7. SCREENS ─────────────────────────────────────── */
+.screens {
+  position: fixed; inset: 0;
+  padding-top: var(--topbar-h);
+  padding-bottom: calc(var(--bottomnav-h) + var(--safe-bottom));
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute; inset: 0;
+  padding-top: var(--topbar-h);
+  padding-bottom: calc(var(--bottomnav-h) + var(--safe-bottom));
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity var(--t-base), transform var(--t-base);
+}
+
+/* When topbar + nav are hidden (active workout), remove padding */
+.screen--fullscreen {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.screen--active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+
+/* ════════════════════════════════════════════════════════
+   PERFORMANCE — Isolamento de repaint durante digitação
+   · contain: layout style — browser não propaga repaints
+     de um elemento para outros ao digitar nos inputs.
+   · will-change: contents — dica ao compositor para criar
+     camada separada para a tela de auth.
+════════════════════════════════════════════════════════ */
+.auth-screen {
+  contain: layout style;
+}
+.auth-card {
+  contain: layout style;
+}
+.auth-input-wrap {
+  contain: layout;
+}
